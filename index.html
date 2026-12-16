@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>Stock Inventory Monitor — Northwind</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to inventory table</a>
+
+  <header class="shell-bar">
+    <div class="shell-bar__inner">
+      <div class="shell-bar__brand">
+        <span class="shell-bar__mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+            <path d="m3.3 7 8.7 5 8.7-5"></path>
+            <path d="M12 22V12"></path>
+          </svg>
+        </span>
+        <div class="shell-bar__titles">
+          <h1 class="shell-bar__title">Stock Inventory Monitor</h1>
+          <p class="shell-bar__subtitle" translate="no">Northwind OData V4</p>
+        </div>
+      </div>
+
+      <div class="shell-bar__actions">
+        <div class="sync-pill">
+          <span id="sync-dot" class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-status" class="sync-status" aria-live="polite">Connecting…</span>
+        </div>
+        <button id="refresh-btn" type="button" class="btn btn--secondary">
+          <svg class="btn__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <path d="M21 3v6h-6"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page" tabindex="-1">
+    <section class="summary-strip" aria-label="Inventory summary">
+      <div class="summary-metrics">
+        <div class="metric">
+          <span class="metric__label">Visible products</span>
+          <span id="kpi-total-count" class="metric__value">—</span>
+          <span id="kpi-total-meta" class="metric__meta">Loading catalog</span>
+        </div>
+
+        <div class="metric metric--reorder">
+          <span class="metric__label">Needs reorder</span>
+          <span id="kpi-reorder-count" class="metric__value">—</span>
+          <span class="metric__meta">Active stock ≤ reorder level</span>
+        </div>
+
+        <div class="metric">
+          <span class="metric__label">Total stock value</span>
+          <span id="kpi-stock-value" class="metric__value">—</span>
+          <span class="metric__meta">Current on-hand inventory</span>
+        </div>
+      </div>
+
+      <div class="health-bar" aria-label="Stock status breakdown">
+        <div class="health-bar__track" aria-hidden="true">
+          <span id="bar-ok" class="health-bar__seg health-bar__seg--ok"></span>
+          <span id="bar-reorder" class="health-bar__seg health-bar__seg--reorder"></span>
+          <span id="bar-discontinued" class="health-bar__seg health-bar__seg--discontinued"></span>
+        </div>
+        <div id="health-legend" class="health-bar__legend">
+          <span class="legend-item">
+            <span class="legend-dot legend-dot--ok" aria-hidden="true"></span>
+            <span id="legend-ok">In stock: —</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot legend-dot--reorder" aria-hidden="true"></span>
+            <span id="legend-reorder">Needs reorder: —</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot legend-dot--discontinued" aria-hidden="true"></span>
+            <span id="legend-discontinued">Discontinued: —</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Product catalog">
+      <div class="toolbar">
+        <div class="toolbar__field toolbar__field--search">
+          <label for="search-input" class="field-label">Search</label>
+          <div class="input-wrap">
+            <svg class="input-wrap__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="search-input"
+              name="search"
+              type="search"
+              class="control control--with-icon"
+              placeholder="Search products…"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+        </div>
+
+        <div class="toolbar__field">
+          <label for="category-select" class="field-label">Category</label>
+          <select id="category-select" name="category" class="control">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+
+        <div class="toolbar__field">
+          <label for="sort-select" class="field-label">Sort by</label>
+          <select id="sort-select" name="sort" class="control">
+            <option value="name-asc">Name (A–Z)</option>
+            <option value="price-asc">Price (Low to High)</option>
+            <option value="price-desc">Price (High to Low)</option>
+            <option value="stock-asc">Stock (Low to High)</option>
+            <option value="stock-desc">Stock (High to Low)</option>
+          </select>
+        </div>
+
+        <div class="toolbar__actions">
+          <button
+            id="reorder-filter-btn"
+            type="button"
+            class="btn btn--toggle"
+            aria-pressed="false"
+          >
+            <span class="toggle-dot" aria-hidden="true"></span>
+            <span>Needs reorder only</span>
+          </button>
+
+          <button id="clear-filters-btn" type="button" class="btn btn--ghost" hidden>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <p id="results-announcement" class="sr-only" aria-live="polite"></p>
+
+      <div id="state-loading" class="state-box" role="status" aria-live="polite" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <p class="state-box__title">Loading inventory…</p>
+          <p class="state-box__text">Fetching products, categories, and suppliers from Northwind OData</p>
+        </div>
+      </div>
+
+      <div id="state-error" class="state-box state-box--error" role="alert" hidden>
+        <svg class="state-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div class="state-box__content">
+          <p class="state-box__title">Unable to load inventory data</p>
+          <p id="error-message" class="state-box__text">The Northwind OData service did not respond.</p>
+        </div>
+        <button id="retry-btn" type="button" class="btn btn--primary">Try again</button>
+      </div>
+
+      <div id="state-empty" class="state-box" role="status" aria-live="polite" hidden>
+        <div class="state-box__content">
+          <p class="state-box__title">No matching products</p>
+          <p class="state-box__text">Try clearing the search query or changing the active filter.</p>
+        </div>
+        <button id="empty-reset-btn" type="button" class="btn btn--secondary">Show all products</button>
+      </div>
+
+      <div id="table-container" class="table-wrap" hidden>
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Category</th>
+              <th scope="col">Supplier</th>
+              <th scope="col" class="col-num" aria-sort="none" data-sort-col="price">
+                <button type="button" class="th-sort-btn" data-sort-target="price">
+                  <span>Price</span>
+                  <span class="th-sort-indicator" aria-hidden="true">↕</span>
+                </button>
+              </th>
+              <th scope="col" class="col-num" aria-sort="none" data-sort-col="stock">
+                <button type="button" class="th-sort-btn" data-sort-target="stock">
+                  <span>Stock</span>
+                  <span class="th-sort-indicator" aria-hidden="true">↕</span>
+                </button>
+              </th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
