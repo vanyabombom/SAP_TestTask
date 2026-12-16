@@ -19,13 +19,7 @@ Each product is wrapped in the `Product` class (`app.js`), which exposes `needsR
 
 ## Running locally
 
-Since there is no build step, serve the folder with any static HTTP server:
-
-```bash
-python -m http.server 8000
-```
-
-Then open `http://localhost:8000` in your browser.
+There is no build step or backend. Open `index.html` directly in your browser (or via VS Code Live Server / any static HTTP server).
 
 To check `sql/queries.sql`, load the Northwind tables (`Products`, `Categories`, `Suppliers`) into SQLite or another SQL database and run the three queries in order.
 
